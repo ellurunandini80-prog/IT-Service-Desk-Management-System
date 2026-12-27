@@ -136,17 +136,17 @@ The project consists of five independent n8n workflows:
 
 ### Execution and Integration
 
-![Successful Ticket Creation](screenshots/12-main-workflow-successful-execution.png)
+![Successful Workflow Execution](screenshots/12-main-workflow-successful-execution.png)
 
-![PostgreSQL Verification](screenshots/13-postgresql-ticket-database-verification.png)
+![PostgreSQL Database Verification](screenshots/13-postgresql-ticket-database-verification.png)
 
-![Ticket Creation Email](screenshots/14-automated-ticket-creation-email.png)
+![Status Update Email](screenshots/14-ticket-status-update-email.png)
 
-![Status Update Email](screenshots/15-ticket-status-update-email.png)
+![New Ticket Creation Email](screenshots/15-new-ticket-creation-email.png)
 
 ![Ticket Tracking API Response](screenshots/16-ticket-tracking-api-response.png)
 
-![Admin Status Update](screenshots/17-admin-ticket-status-update.png)
+![Admin Ticket Status Update](screenshots/17-admin-ticket-status-update.png)
 
 ## API Endpoints
 
