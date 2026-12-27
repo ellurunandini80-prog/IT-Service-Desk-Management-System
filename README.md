@@ -1,260 +1,242 @@
 # IT Service Desk Management System
-### Enterprise Workflow Automation | n8n · Python · Streamlit · PostgreSQL
 
-An end-to-end IT Service Desk Management System that automates employee support ticket creation, validation, assignment, tracking, status updates, and email notifications.
+**An End-to-End IT Support Ticket Automation Platform**
 
-The solution combines **workflow automation, REST API integration, relational database management, and an administrative dashboard** to streamline IT support operations and reduce manual ticket-handling effort.
+A workflow-driven IT Service Desk solution built using **n8n, Python, Streamlit and PostgreSQL** to automate ticket creation, issue classification, priority assignment, department routing, ticket tracking and email notifications.
 
----
+## Overview
 
-## Project Overview
-
-In traditional IT support environments, employees often report technical issues through emails or manual communication. This can lead to delayed responses, duplicate requests, limited visibility, and inefficient ticket management.
-
-This project addresses these challenges through an automated ticket management platform.
-
-Employees can raise support tickets, administrators can monitor and manage requests, and employees can track ticket progress. n8n orchestrates the backend automation, PostgreSQL stores ticket records, and Streamlit provides the administrative interface.
+The system streamlines employee IT support requests through automated workflows and a centralized database. Employees can raise and track tickets, while administrators can monitor requests and manage ticket status through a Streamlit dashboard.
 
 ## Key Features
 
-- **Automated Ticket Creation:** Accepts employee support requests through an online form.
-- **Input Validation:** Checks submitted ticket information before processing.
-- **Duplicate Prevention:** Uses idempotency keys to prevent duplicate ticket creation.
-- **Automatic Ticket Identification:** Generates unique incident ticket IDs.
-- **Ticket Categorization and Routing:** Organizes tickets by issue category and assigns the appropriate support team.
-- **Email Notifications:** Sends automated emails when tickets are created or their status changes.
-- **Ticket Tracking:** Allows employees to retrieve ticket information using a ticket ID.
-- **Admin Dashboard:** Provides ticket overview, search, filtering, and management.
-- **Status Management:** Allows administrators to update ticket statuses.
-- **Database Integration:** Stores and retrieves ticket information using PostgreSQL.
+- Automated ticket creation with unique incident IDs.
+- Input validation and duplicate request prevention.
+- Automatic issue categorization and priority assignment.
+- Department-based support team routing.
+- PostgreSQL ticket storage and retrieval.
+- Employee ticket submission and tracking.
+- Admin dashboard with search and filtering.
+- Ticket status updates with email notifications.
+- Operational metrics and analytics.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Application development |
+| Streamlit | Admin dashboard |
+| n8n | Workflow automation |
+| PostgreSQL | Database |
+| SQL | Database operations |
+| REST APIs & Webhooks | Workflow communication |
+| Gmail | Email notifications |
+| Docker | Local database environment |
+| Git & GitHub | Version control |
 
 ## System Architecture
 
 ```text
-             EMPLOYEE
-                |
-                v
-       Employee Portal Form
-                |
-                v
-        n8n Automation Engine
-                |
-        Input Validation
-                |
-        Duplicate Prevention
-                |
-        Ticket ID Generation
-                |
-        Ticket Categorization
-                |
-        Department Routing
-                |
-                v
-           PostgreSQL
-                |
-       +--------+---------+
-       |                  |
-       v                  v
-  Gmail Notification   Admin Dashboard
-                          |
-                   Ticket Management
-                          |
-                   Status Update API
-                          |
-                          v
-                      PostgreSQL
-                          |
-                          v
-                 Status Email Alert
+Employee Portal
+      |
+      v
+n8n Ticket Creation Workflow
+      |
+      v
+Validation and Classification
+      |
+      v
+Priority and Team Assignment
+      |
+      v
+PostgreSQL Database
+      |
+      v
+Email Notification
+
+
+Admin Dashboard
+      |
+      v
+n8n Webhook APIs
+      |
+      +------> Retrieve Tickets
+      |
+      +------> Update Ticket Status
+      |
+      v
+PostgreSQL Database
+      |
+      v
+Status Update Email
+
+
+Employee
+   |
+   v
+Ticket Tracking API
+   |
+   v
+PostgreSQL
+   |
+   v
+Ticket Details
 ```
 
-## Technology Stack
+## Automation Workflows
 
-| Layer | Technology |
-|---|---|
-| Workflow Automation | n8n |
-| Programming Language | Python |
-| Admin Dashboard | Streamlit |
-| Database | PostgreSQL |
-| API Integration | REST API, HTTP Request |
-| Notifications | Gmail |
-| Data Processing | Pandas |
-| HTTP Communication | Python Requests |
-| Containerization | Docker |
-| Development Environment | Visual Studio Code |
-| Version Control | Git and GitHub |
-
-## n8n Workflow Design
-
-The backend is divided into independent workflows to maintain modularity and simplify maintenance.
+The project consists of five independent n8n workflows:
 
 | Workflow | Responsibility |
 |---|---|
-| IT Service Desk Automation | Ticket creation, validation, duplicate prevention, routing and notification |
-| Employee Portal | Collects employee information and submits requests |
-| Ticket Tracking | Retrieves ticket details using the ticket ID |
-| Admin Management | Retrieves ticket records for administration |
+| IT Service Desk Automation | Validates, classifies, creates and routes tickets |
+| Employee Portal | Collects employee support requests |
+| Ticket Tracking | Retrieves ticket details using ticket ID |
+| Admin Management | Provides ticket records to the dashboard |
 | Status Update | Updates ticket status and sends email notifications |
 
-Workflow JSON exports are available in the `n8n-workflows/` directory.
+## Dashboard Modules
 
-## Admin Dashboard
+- **Overview:** Ticket KPIs, status distribution and department workload.
+- **Ticket Management:** Search, filter and update support tickets.
+- **Analytics:** Priority, department and status analysis.
+- **Settings:** Backend integration and system information.
 
-The Streamlit dashboard provides an administrative interface for monitoring and managing IT support requests.
+## Project Screenshots
 
-**Dashboard capabilities:**
-- Operations overview and ticket metrics
-- Ticket status distribution
-- Department workload analysis
-- Ticket search and filtering
-- Ticket record inspection
-- Administrative status updates
+### Admin Dashboard
+![Admin Dashboard](screenshots/01-admin-dashboard.png)
+
+### Ticket Management
+![Ticket Management](screenshots/02-ticket-management.png)
+
+### Analytics
+![Analytics](screenshots/03-analytics.png)
+
+### Ticket Status Summary
+![Ticket Status Summary](screenshots/04-ticket-status-summary.png)
+
+### Dashboard Settings
+![Dashboard Settings](screenshots/05-dashboard-settings.png)
+
+### System Information
+![System Information](screenshots/06-system-information.png)
+
+### n8n Automation Workflows
+
+![Ticket Creation Workflow](screenshots/07-ticket-creation-workflow.png)
+
+![Employee Portal Workflow](screenshots/08-employee-portal-workflow.png)
+
+![Ticket Tracking Workflow](screenshots/09-ticket-tracking-workflow.png)
+
+![Admin Management Workflow](screenshots/10-admin-management-workflow.png)
+
+![Status Update Workflow](screenshots/11-status-update-workflow.png)
+
+### Execution and Integration
+
+![Successful Ticket Creation](screenshots/12-main-workflow-successful-execution.png)
+
+![PostgreSQL Verification](screenshots/13-postgresql-ticket-database-verification.png)
+
+![Ticket Creation Email](screenshots/14-automated-ticket-creation-email.png)
+
+![Status Update Email](screenshots/15-ticket-status-update-email.png)
+
+![Ticket Tracking API Response](screenshots/16-ticket-tracking-api-response.png)
+
+![Admin Status Update](screenshots/17-admin-ticket-status-update.png)
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/webhook/it-service-ticket` | Create a ticket |
+| GET | `/webhook/ticket-status` | Track a ticket |
+| GET | `/webhook/admin-tickets` | Retrieve tickets |
+| POST | `/webhook/update-ticket-status` | Update ticket status |
+
+## Database
+
+**Database:** PostgreSQL  
+**Table:** `public.tickets`
+
+Main fields include:
+
+`ticket_id`, `employee_name`, `employee_email`, `department`, `issue`, `status`, `priority`, `category`, `assigned_team`, `created_at`, `updated_at`, `idempotency_key`.
 
 ## Project Structure
 
 ```text
 IT-Service-Desk-Management-System/
 │
-├── app.py
-│
 ├── n8n-workflows/
 │   ├── IT Service Desk Automation.json
-│   ├── IT Service Desk Employee Portal.json
-│   ├── IT Service Desk Ticket Tracking.json
-│   ├── IT Service Desk Admin Management.json
-│   └── IT Service Desk Status Update.json
+│   ├── IT-Service Desk-Employee Portal.json
+│   ├── IT Service Desk-Ticket Tracking.json
+│   ├── IT Service Desk - Admin Management.json
+│   └── IT Service Desk-Status Update.json
 │
 ├── screenshots/
-│   ├── 01-admin-dashboard.png
-│   ├── 02-ticket-management.png
-│   ├── 03-analytics.png
-│   ├── 04-ticket-status-summary.png
-│   ├── 05-dashboard-settings.png
-│   ├── 06-system-information.png
-│   └── ...
-│
-└── README.md
+├── app.py
+├── README.md
+└── .gitignore
 ```
 
-## Installation and Setup
+## Installation and Execution
 
-### Prerequisites
-
-Install or configure the following:
-
-- Python
-- Docker Desktop
-- n8n
-- PostgreSQL
-- Visual Studio Code
-
-### 1. Clone the Repository
+**1. Clone the repository**
 
 ```bash
-git clone <https://github.com/ellurunandini80-prog/IT-Service-Desk-Management-System.git>
+git clone https://github.com/ellurunandini80-prog/IT-Service-Desk-Management-System.git
 cd IT-Service-Desk-Management-System
 ```
 
-### 2. Install Python Dependencies
+**2. Install dependencies**
 
 ```bash
 pip install streamlit requests pandas
 ```
 
-### 3. Start the Services
+**3. Start the backend**
 
-Start the PostgreSQL and n8n services using your Docker configuration.
+- Start Docker Desktop and PostgreSQL.
+- Start n8n.
+- Import the five workflow JSON files.
+- Configure PostgreSQL and Gmail credentials.
+- Activate the required workflows.
 
-Make sure the database and n8n services are running before launching the dashboard.
-
-### 4. Configure n8n Workflows
-
-1. Open your local n8n instance.
-2. Import the workflow JSON files from `n8n-workflows/`.
-3. Configure the PostgreSQL and Gmail credentials.
-4. Verify webhook endpoints and activate the workflows.
-
-### 5. Configure the Dashboard
-
-Check the API endpoint configuration in `app.py` and ensure it matches your active n8n webhook URLs.
-
-### 6. Run the Dashboard
+**4. Run the dashboard**
 
 ```bash
-python -m streamlit run app.py
+streamlit run app.py
 ```
 
-Open the local Streamlit URL displayed in the terminal.
+Dashboard URL: `http://localhost:8501`
 
-## Database Design
+*Note: The dashboard currently uses local n8n webhook URLs. Configure the URLs according to your environment.*
 
-The system uses PostgreSQL to maintain structured ticket information.
+## Validation
 
-**Ticket records include:**
+The implementation has been tested for:
 
-- Ticket ID
-- Employee name and email
-- Department
-- Issue description
-- Ticket status
-- Priority
-- Category
-- Assigned support team
-- Creation timestamp
-- Last updated timestamp
-- Idempotency key
-
-## API Integration
-
-The system communicates through n8n webhook endpoints.
-
-| Endpoint | Method | Purpose |
-|---|---|---|
-| `/webhook/it-service-ticket` | POST | Create a support ticket |
-| `/webhook/ticket-status` | GET | Retrieve ticket details |
-| `/webhook/admin-tickets` | GET | Retrieve administrative ticket records |
-| `/webhook/update-ticket-status` | POST | Update ticket status |
-
-These endpoints are configured for the local development environment. Update the base URL when deploying to another environment.
-
-## Business Value
-
-This project demonstrates how workflow automation can improve IT service operations by:
-
-- Reducing repetitive manual ticket-processing tasks.
-- Improving ticket visibility and traceability.
-- Preventing duplicate submissions.
-- Providing timely email communication.
-- Centralizing support ticket information.
-- Supporting modular and maintainable automation workflows.
-
-## Security Considerations
-
-- Credentials should be configured through secure n8n credentials.
-- API keys, passwords, and tokens should never be committed to GitHub.
-- Production deployments should use HTTPS and appropriate authentication.
-- Database access should follow least-privilege principles.
-- Local development webhook URLs should be replaced with secured deployment URLs.
-
-## Future Enhancements
-
-- Role-based authentication for employees and administrators.
-- SLA monitoring and escalation workflows.
-- Advanced reporting and performance analytics.
-- Priority-based automated ticket assignment.
-- Deployment to a cloud environment.
-- Audit logs and detailed activity history.
+- Ticket creation and input validation.
+- Duplicate request prevention.
+- Ticket classification and priority assignment.
+- Database insertion and retrieval.
+- Employee ticket tracking.
+- Admin ticket management.
+- Ticket status updates.
+- Automated email notifications.
 
 ## Author
 
-**Elluru Nandini**
-
+**Elluru Nandini**  
 B.Tech – Computer Science and Engineering
 
-**Project Domain:** IT Service Management · Workflow Automation · Backend Integration
-
-**Technologies:** n8n | Python | Streamlit | PostgreSQL | Docker | REST APIs
+GitHub: [ellurunandini80-prog](https://github.com/ellurunandini80-prog)
 
 ---
 
-*Built to demonstrate practical workflow automation, API integration, database operations, and enterprise-oriented application development.*
+*IT Service Desk Management System — Workflow Automation | API Integration | Database Management*
