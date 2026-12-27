@@ -1,0 +1,96 @@
+{
+  "name": "IT Service Desk-Ticket Tracking",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "ticket-status",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5acaa3c7-3cd9-4951-9eed-dcde9cd0bc50",
+      "name": "Webhook",
+      "webhookId": "b85d069e-2e46-45c5-b54b-306259306fcd"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n    tickets.ticket_id,\n    tickets.employee_name,\n    tickets.status,\n    tickets.priority,\n    tickets.category,\n    tickets.assigned_team,\n    tickets.issue,\n    tickets.created_at,\n    tickets.updated_at,\n    (tickets.ticket_id IS NOT NULL) AS found\nFROM (SELECT $1::text AS requested_ticket_id) AS request\nLEFT JOIN public.tickets AS tickets\n    ON tickets.ticket_id = request.requested_ticket_id;",
+        "options": {
+          "queryReplacement": "={{ [$json.query.ticket_id] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3bbea03f-0d18-4df7-8547-222c72619a60",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "CbKWAkgb2WmlwaoH",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n  $json.ticket_id\n    ? {\n        success: true,\n        found: true,\n        message: \"Ticket details retrieved successfully\",\n        ticket_id: $json.ticket_id,\n        employee_name: $json.employee_name,\n        status: $json.status,\n        priority: $json.priority,\n        category: $json.category,\n        assigned_team: $json.assigned_team,\n        issue: $json.issue,\n        created_at: $json.created_at,\n        updated_at: $json.updated_at\n      }\n    : {\n        success: true,\n        found: false,\n        message: \"Ticket not found\"\n      }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "9b463048-c1ee-40b4-a119-0e0a31e6c6bd",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "2d6172dc-7e03-471d-9592-8a9c9ef81304",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e290f74f7dbc2543fe817dce3a4be64661a9cc791c66e44b5fd34f2cc676cd83"
+  },
+  "id": "WIgDiEmnYzscUkQmQATRm",
+  "tags": []
+}

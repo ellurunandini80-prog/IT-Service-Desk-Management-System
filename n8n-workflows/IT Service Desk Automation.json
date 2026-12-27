@@ -1,0 +1,476 @@
+{
+  "name": "IT Service Desk Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "it-service-ticket",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        128
+      ],
+      "id": "b6df7385-5abe-4b84-8926-bf4e466992c7",
+      "name": "Webhook",
+      "webhookId": "e90c5f9a-eb2a-43f4-8af7-dcbac35fd1f4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "22f0dcca-224b-4589-90b3-eaddf5add179",
+              "name": "employee_name",
+              "value": "={{ $json.body.employee_name }}",
+              "type": "string"
+            },
+            {
+              "id": "4fdc012e-a94b-4b09-8461-efccb530a193",
+              "name": "employee_email",
+              "value": "={{ $json.body.employee_email }}",
+              "type": "string"
+            },
+            {
+              "id": "72702ee1-49e9-4098-b7d4-1a199f0b098a",
+              "name": "department",
+              "value": "={{ $json.body.department }}",
+              "type": "string"
+            },
+            {
+              "id": "5653f1f6-ecc6-4a61-95a6-2571b2fbdd0e",
+              "name": "issue",
+              "value": "={{ $json.body.issue }}",
+              "type": "string"
+            },
+            {
+              "id": "517a872e-3176-41b2-b9a0-5fdcb75a1a99",
+              "name": "assigned_team",
+              "value": "={{ $json.body.department?.trim() === \"Finance\"\n  ? \"Finance Team\"\n  : $json.body.department?.trim() === \"HR\"\n  ? \"HR Team\"\n  : $json.body.department?.trim() === \"IT\"\n  ? \"IT Team\"\n  : \"Unassigned\" }}",
+              "type": "string"
+            },
+            {
+              "id": "c832c49d-ec50-43c4-9281-66c66b56ac15",
+              "name": "idempotency_key",
+              "value": "={{ $json.body.idempotency_key || $json.headers[\"x-idempotency-key\"] || \"\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        128
+      ],
+      "id": "1fdd3283-f45d-4d74-8c6d-e078a7bff79a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "68333fa1-f7cf-4d29-9ffc-d88446d271f8",
+              "name": "ticket_id",
+              "value": "={{ 'INC-' + $now.toFormat('yyyyMMdd-HHmmss') + '-' + Math.random().toString(36).substring(2, 8).toUpperCase() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        128
+      ],
+      "id": "84ff2bc6-f29f-491f-ad09-1fe17bfe6d35",
+      "name": "Generate Ticket ID"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.department }}",
+                    "rightValue": "FINANCE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "367ace17-fb4b-4fc9-959c-15516e26c7af"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d2682635-bbb4-4ed7-8b46-ac57794bb33d",
+                    "leftValue": "={{ $json.department }}",
+                    "rightValue": "HR",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "99f85a8c-afdd-421c-9ed5-ef652870ce14",
+                    "leftValue": "={{ $json.department }}",
+                    "rightValue": "IT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        -48
+      ],
+      "id": "30067020-32a0-451b-8be6-42c68fabf622",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_SUPPORT_EMAIL@example.com",
+        "subject": "={{`IT Support Ticket | ${$json.ticket_id} | ${$json.priority}`}}",
+        "message": "=<h3>New IT Support Ticket</h3>  <p><b>Ticket ID:</b> {{$json.ticket_id}}</p> <p><b>Employee:</b> {{$json.employee_name}}</p> <p><b>Email:</b> {{$json.employee_email}}</p> <p><b>Department:</b> {{$json.department}}</p> <p><b>Issue:</b> {{$json.issue}}</p> <p><b>Status:</b> {{$json.status}}</p> <p><b>Priority:</b> {{$json.priority}}</p> <p><b>Category:</b> {{$json.category}}</p> <p><b>Assigned Team:</b> {{$json.assigned_team}}</p>",
+        "options": {
+          "ccList": "={{$json.employee_email}}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1792,
+        -32
+      ],
+      "id": "42e2ef4a-605f-4a45-b5b7-8d57b1c749a5",
+      "name": "Send a message",
+      "webhookId": "2c5794b1-5fc6-4009-a47f-40e35f01a523",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "6V3bnx1xt38NOXCF",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const CATEGORY_RULES = {\n  SECURITY: [\n    \"ransomware\", \"security breach\", \"data breach\", \"phishing\",\n    \"malware\", \"virus\", \"hacked\", \"unauthorized access\",\n    \"suspicious login\"\n  ],\n  SERVER: [\n    \"server\", \"production down\", \"server down\", \"system down\",\n    \"database down\", \"service outage\"\n  ],\n  NETWORK: [\n    \"vpn\", \"wi-fi\", \"wifi\", \"internet\", \"network\",\n    \"connection\", \"connectivity\", \"router\", \"dns\"\n  ],\n  ACCESS: [\n    \"password\", \"login\", \"log in\", \"access\", \"permission\",\n    \"locked account\", \"authentication\"\n  ],\n  EMAIL: [\"email\", \"e-mail\", \"outlook\", \"mailbox\", \"gmail\"],\n  HARDWARE: [\n    \"laptop\", \"desktop\", \"computer\", \"keyboard\", \"mouse\",\n    \"monitor\", \"screen\", \"printer\", \"battery\", \"charger\"\n  ],\n  SOFTWARE: [\n    \"software\", \"application\", \"app\", \"crash\", \"bug\",\n    \"not responding\", \"installation\", \"update\", \"windows\"\n  ]\n};\n\nconst PRIORITY_RULES = {\n  CRITICAL: [\n    \"ransomware\", \"security breach\", \"data breach\",\n    \"production down\", \"server down\", \"system down\",\n    \"all users affected\", \"entire company down\",\n    \"database down\", \"service outage\"\n  ],\n  HIGH: [\n    \"hacked\", \"unauthorized access\", \"phishing\", \"urgent\",\n    \"critical\", \"client meeting\", \"important meeting\",\n    \"cannot work\", \"unable to work\"\n  ],\n  MEDIUM: [\n    \"not working\", \"unable\", \"cannot\", \"error\",\n    \"failed\", \"failure\", \"problem\", \"issue\", \"slow\"\n  ]\n};\n\nconst TEAM_MAP = {\n  IT: \"IT Support Team\",\n  HR: \"HR Team\",\n  FINANCE: \"Finance Team\"\n};\n\nfunction normalize(value) {\n  return String(value ?? \"\")\n    .toLowerCase()\n    .replace(/[^\\w\\s-]/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim();\n}\n\nfunction matchesKeyword(text, keyword) {\n  const escaped = keyword.replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\");\n  return new RegExp(`(^|\\\\s)${escaped}(?=\\\\s|$)`, \"i\").test(text);\n}\n\nfunction scoreRules(text, rules, fallback) {\n  let bestLabel = fallback;\n  let bestScore = 0;\n\n  for (const [label, keywords] of Object.entries(rules)) {\n    const score = keywords.reduce(\n      (total, keyword) =>\n        total + (matchesKeyword(text, keyword)\n          ? (keyword.includes(\" \") ? 2 : 1)\n          : 0),\n      0\n    );\n\n    if (score > bestScore) {\n      bestLabel = label;\n      bestScore = score;\n    }\n  }\n\n  return bestLabel;\n}\n\nfunction classifyPriority(issue) {\n  for (const level of [\"CRITICAL\", \"HIGH\", \"MEDIUM\"]) {\n    if (PRIORITY_RULES[level].some(k => matchesKeyword(issue, k))) {\n      return level;\n    }\n  }\n  return \"LOW\";\n}\n\nreturn $input.all().map(item => {\n  const data = item.json;\n  const body = data.body ?? data;\n  const headers = data.headers ?? {};\n\n  const name = String(body.employee_name ?? \"\").trim();\n  const email = String(body.employee_email ?? \"\").trim();\n  const department = String(body.department ?? \"\").trim().toUpperCase();\n  const issueText = String(body.issue ?? \"\").trim();\n\n  const rawKey =\n    body.idempotency_key ??\n    headers[\"idempotency-key\"] ??\n    headers[\"Idempotency-Key\"] ??\n    \"\";\n\n  const idempotencyKey = String(rawKey).trim();\n  const errors = [];\n\n  if (!name) errors.push(\"Employee name is required.\");\n  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {\n    errors.push(\"A valid employee email is required.\");\n  }\n  if (![\"IT\", \"HR\", \"FINANCE\"].includes(department)) {\n    errors.push(\"Department must be IT, HR, or FINANCE.\");\n  }\n  if (!issueText) errors.push(\"Issue description is required.\");\n  if (!idempotencyKey) {\n    errors.push(\"A stable idempotency_key is required for duplicate protection.\");\n  }\n  if (idempotencyKey.length > 200) {\n    errors.push(\"idempotency_key must be 200 characters or fewer.\");\n  }\n\n  if (errors.length) {\n    return {\n      json: {\n        ...data,\n        validation_status: \"INVALID\",\n        validation_errors: errors\n      }\n    };\n  }\n\n  const issue = normalize(issueText);\n\n  return {\n    json: {\n      ...data,\n      employee_name: name,\n      employee_email: email,\n      department,\n      issue: issueText,\n      idempotency_key: idempotencyKey,\n      category: scoreRules(issue, CATEGORY_RULES, \"OTHER\"),\n      priority: classifyPriority(issue),\n      assigned_team: TEAM_MAP[department],\n      validation_status: \"VALID\",\n      validation_errors: []\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        128
+      ],
+      "id": "56c64f5b-f579-4506-bf5d-247fdf8f6760",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "acf84e22-1701-4dbf-83d8-76e237082d5b",
+              "leftValue": "={{ $json.validation_status }}",
+              "rightValue": "VALID",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        128
+      ],
+      "id": "34e7d365-3bdf-4a68-94bb-3b9342f5bdf9",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n  $json.validation_status === \"INVALID\"\n    ? {\n        success: false,\n        duplicate: false,\n        message: \"Invalid ticket details\",\n        errors: $json.validation_errors ?? []\n      }\n    : $json.created === false\n      ? {\n          success: true,\n          duplicate: true,\n          message: \"Duplicate request detected. No new ticket or email was created.\",\n          ticket_id: $json.ticket_id,\n          status: $json.status\n        }\n      : {\n          success: true,\n          duplicate: false,\n          message: \"IT service ticket processed successfully\",\n          ticket_id: $json.ticket_id,\n          status: $json.status\n        }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2016,
+        128
+      ],
+      "id": "ca665ab4-cf22-4eab-811a-5de9f47ec4e0",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH inserted AS (\n    INSERT INTO public.tickets (\n        idempotency_key,\n        ticket_id,\n        employee_name,\n        employee_email,\n        department,\n        issue,\n        status,\n        priority,\n        category,\n        assigned_team\n    )\n    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)\n    ON CONFLICT (idempotency_key) DO NOTHING\n    RETURNING *\n)\nSELECT inserted.*, TRUE AS created\nFROM inserted\n\nUNION ALL\n\nSELECT tickets.*, FALSE AS created\nFROM public.tickets AS tickets\nWHERE tickets.idempotency_key = $1\nAND NOT EXISTS (SELECT 1 FROM inserted)\n\nLIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.idempotency_key,\n  $json.ticket_id,\n  $json.employee_name,\n  $json.employee_email,\n  $json.department,\n  $json.issue,\n  \"OPEN\",\n  $json.priority,\n  $json.category,\n  $json.assigned_team\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1120,
+        48
+      ],
+      "id": "958a41df-d108-487c-8322-4e5c935127a8",
+      "name": "Execute a SQL query",
+      "retryOnFail": true,
+      "credentials": {
+        "postgres": {
+          "id": "CbKWAkgb2WmlwaoH",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "04145732-9c6e-4a6f-bb2e-7b5bc8b726e8",
+              "leftValue": "={{ $json.created }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1344,
+        48
+      ],
+      "id": "22d7bb7c-f33b-49df-a51c-4de2fe5937f7",
+      "name": "Ticket Status Check"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Generate Ticket ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Ticket ID": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        []
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Ticket Status Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticket Status Check": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "811b1303-fa3b-41ee-8013-3fc7814bde79",
+  "meta": {
+  "templateCredsSetupCompleted": true
+},
+"id": "ZF5hKsMutAt-wrroXuGMz",
+"tags": []
+}

@@ -1,0 +1,243 @@
+{
+  "name": "IT Service Desk-Status Update",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "update-ticket-status",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        48
+      ],
+      "id": "33f2c3e7-a342-430a-9e64-e2f471133bf1",
+      "name": "Webhook",
+      "webhookId": "3a2b219f-efc5-4c52-9fd2-77a3d5c0245a"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a2d7cdd3-502b-4cb7-bf81-47ff56199f68",
+              "name": "ticket_id",
+              "value": "={{ $json.body.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "4ace17fd-1d78-4733-b292-33a1eb2d4cf8",
+              "name": "new_status",
+              "value": "={{ $json.body.new_status }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        48
+      ],
+      "id": "2f864e26-aee2-4a0a-b03c-36ef6da554e4",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cc875efa-3135-4cc9-adba-f43ddde80415",
+              "leftValue": "={{ $json.new_status }}",
+              "rightValue": "OPEN",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "8f77b15f-ddc2-4b0a-8390-a2aec4823611",
+              "leftValue": "={{ $json.new_status }}",
+              "rightValue": "IN PROGRESS",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "2b917815-dfb2-4747-9337-ec585e9a19a5",
+              "leftValue": "={{ $json.new_status }}",
+              "rightValue": "=RESOLVED",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        48
+      ],
+      "id": "7a69ba33-854e-4ed9-831a-b36ba4b92212",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE public.tickets\nSET\n    status = $1,\n    updated_at = NOW()\nWHERE ticket_id = $2\nRETURNING\n    ticket_id,\n    employee_name,\n    employee_email,\n    status,\n    priority,\n    updated_at;",
+        "options": {
+          "queryReplacement": "={{ [$json.new_status, $json.ticket_id] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        672,
+        -32
+      ],
+      "id": "86bc41b2-6604-40e0-bdf9-6b7d0a102283",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "CbKWAkgb2WmlwaoH",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n{\n  success: true,\n  message: \"Ticket status updated successfully\",\n  ticket_id: $(\"Execute a SQL query\").item.json.ticket_id,\n  employee_name: $(\"Execute a SQL query\").item.json.employee_name,\n  status: $(\"Execute a SQL query\").item.json.status,\n  priority: $(\"Execute a SQL query\").item.json.priority,\n  updated_at: $(\"Execute a SQL query\").item.json.updated_at\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1120,
+        48
+      ],
+      "id": "90f87ec4-fb3f-49be-afeb-80b642d1f8a4",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.employee_email }}",
+        "subject": "=IT Support Ticket {{ $json.ticket_id }} - Status Updated",
+        "message": "=<h2>IT Service Desk - Ticket Status Update</h2>  <p>Hello {{ $json.employee_name }},</p>  <p>The status of your IT support ticket has been updated.</p>  <p><b>Ticket ID:</b> {{ $json.ticket_id }}</p> <p><b>Current Status:</b> {{ $json.status }}</p> <p><b>Priority:</b> {{ $json.priority }}</p>  <p>You can contact the IT Support Team if you need further assistance.</p>  <p>Regards,<br> IT Service Desk Team</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        -32
+      ],
+      "id": "8f912bbb-4444-4bdf-99c2-df2bd751e4fc",
+      "name": "Send a message",
+      "webhookId": "3de73527-31e2-4012-84fc-965a3212bbf0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "6V3bnx1xt38NOXCF",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "05fa3e36-5330-4529-978e-321cf0eb3372",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e290f74f7dbc2543fe817dce3a4be64661a9cc791c66e44b5fd34f2cc676cd83"
+  },
+  "id": "X13OPxL4w8A0XUkhHsPgx",
+  "tags": []
+}

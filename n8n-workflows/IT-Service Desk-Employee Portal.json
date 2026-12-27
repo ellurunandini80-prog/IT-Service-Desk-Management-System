@@ -1,0 +1,104 @@
+{
+  "name": "IT-Service Desk-Employee Portal",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "IT Service Desk - Raise a Ticket",
+        "formDescription": "Please provide your details and describe the issue you are facing. Our IT Service Desk team will review your request and help you resolve it.",
+        "formFields": {
+          "values": [
+            {
+              "fieldName": "employee_name",
+              "fieldLabel": "Employee Name",
+              "requiredField": true
+            },
+            {
+              "fieldName": "employee_email",
+              "fieldLabel": "Employee Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldName": "department",
+              "fieldLabel": "Department",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "IT"
+                  },
+                  {
+                    "option": "HR"
+                  },
+                  {
+                    "option": "FINANCE"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldName": "issue",
+              "fieldLabel": "Describe Your issue",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5ac6618c-9ce1-4f73-8de8-8db902f089a8",
+      "name": "On form submission",
+      "webhookId": "f743e772-bf23-40ca-bf05-6c7b96647367"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/it-service-ticket",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n  employee_name: $json.employee_name,\n  employee_email: $json.employee_email,\n  department: $json.department,\n  issue: $json.issue,\n  idempotency_key: 'PORTAL-' + $execution.id\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "6e917827-5a3d-4109-b88a-247cdc351ddd",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "f21e76e4-1d07-4799-ac49-899235f383c6",
+  "meta": {
+    "instanceId": "e290f74f7dbc2543fe817dce3a4be64661a9cc791c66e44b5fd34f2cc676cd83"
+  },
+  "id": "iGvcquenG5IhV2wIkd5Wd",
+  "tags": []
+}
